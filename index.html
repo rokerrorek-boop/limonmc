@@ -41,7 +41,7 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 </style>
 </head>
 <body>
-<header><div class="wrap"><nav><a class="brand" href="#">🍋 <span>Limon</span>MC</a><div class="navlinks"><a href="#serwer">Serwer</a><a href="#regulamin">Regulamin</a><a href="#portfel">Portfel</a><a href="#dolacz">Dołącz</a></div></nav></div></header>
+<header><div class="wrap"><nav><a class="brand" href="#">🍋 <span>Limon</span>MC</a><div class="navlinks"><a href="#serwer">Serwer</a><a href="#regulamin">Regulamin</a><a href="portfel.html">Portfel</a><a href="#dolacz">Dołącz</a></div></nav></div></header>
 <main>
 <div class="wrap">
 <section class="hero" id="serwer">
@@ -97,12 +97,11 @@ footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-s
 <p class="note">Administracja zastrzega sobie prawo do zmiany regulaminów.</p>
 </div>
 </section>
-<section id="portfel"><div class="section-head"><h2>Portfel LimonMC</h2><p>Jeden portfel punktów na trybach sieci LimonMC. Otwórz /portfel lub /itemshop w grze.</p></div><div class="wallet-panel"><div class="test-tag">TRYB TESTOWY — BEZ PRAWDZIWYCH WPŁAT</div><p>Wybierz pakiet LimonPoints (LP). W grze wpisz <strong>/portfel kod</strong>, kliknij w kod i wklej go poniżej.</p><form id="wallet-form"><div class="wallet-packs" role="group" aria-label="Pakiety testowe"><label class="wallet-pack"><input type="radio" name="pack" value="10" checked><strong>10 LP</strong><small>10 zł · cena testowa</small></label><label class="wallet-pack"><input type="radio" name="pack" value="20"><strong>20 LP</strong><small>20 zł · cena testowa</small></label><label class="wallet-pack"><input type="radio" name="pack" value="50"><strong>50 LP</strong><small>50 zł · cena testowa</small></label></div><label for="wallet-code">Jednorazowy kod z Minecrafta</label><input id="wallet-code" type="text" placeholder="Wklej kod z /portfel kod" required pattern="[A-Za-z0-9_\-]{32}" minlength="32" maxlength="32" autocomplete="off" spellcheck="false"><button class="btn primary" id="wallet-submit" type="submit" disabled>Uruchom test doładowania</button><p class="note" id="wallet-result" role="status">Testowe API nie jest jeszcze podłączone.</p></form><div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(125px,1fr));margin:20px 0"><div class="card"><h3>♥ Serduszka</h3><p>5 LP</p></div><div class="card"><h3>✧ Iskry</h3><p>10 LP</p></div><div class="card"><h3>♫ Melodia</h3><p>15 LP</p></div><div class="card"><h3>☁ Chmurka</h3><p>20 LP</p></div></div><div class="card"><h3>Rangi na poszczególne tryby · TEST</h3><p>VIP · SVIP · MVIP · LIMON</p><p>Survival, BoxPvP, Duels, SkyGen — oddzielna własność na każdym trybie. Wpisz /portfel na dowolnym trybie, wybierz rangę, docelowy tryb oraz okres: 7, 30, 90 dni lub bezterminowo. Kupujesz wyłącznie za punkty testowe. Saldo LP pozostaje wspólne.</p></div><p class="note">Zakupy kosmetyków w /itemshop. Efekty nie wpływają na rozgrywkę.</p><p class="note">LP to wirtualne punkty bez wartości pieniężnej i bez możliwości wypłaty. Nie jest to oficjalny produkt Mojang ani Microsoft. Nie podawaj hasła do Minecrafta ani danych karty na tej stronie.</p></div></section>
+
 <section class="join" id="dolacz"><h2>Dołącz do LimonMC!</h2><p>Adres serwera: <strong>limonmc.pl</strong><br>Link zaproszenia Discord można dodać po jego otrzymaniu.</p><button class="btn primary" onclick="copyIP()">Kopiuj IP: limonmc.pl</button></section>
 </div>
 </main>
 <footer><div class="wrap foot"><span>© <span id="year"></span> LimonMC</span><span>Strona społeczności serwera Minecraft</span></div></footer>
-<script src="wallet-config.js"></script>
 <script>
 function copyIP(){const status=document.getElementById('copy-status');if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText('limonmc.pl').then(()=>{status.textContent='Skopiowano IP: limonmc.pl';}).catch(()=>{status.textContent='Adres serwera: limonmc.pl';});}else{status.textContent='Adres serwera: limonmc.pl';}}
 function showRules(id,button){document.querySelectorAll('.rule-panel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tab').forEach(t=>{t.classList.remove('active');t.setAttribute('aria-selected','false')});document.getElementById(id).classList.add('active');button.classList.add('active');button.setAttribute('aria-selected','true');}
@@ -132,11 +131,6 @@ async function updateServerStatus(){
 updateServerStatus();
 setInterval(updateServerStatus,60000);
 document.getElementById('year').textContent=new Date().getFullYear();
-const walletAPI=(window.LIMON_WALLET_API||'').replace(/\/+$/,'');
-const walletForm=document.getElementById('wallet-form'), walletButton=document.getElementById('wallet-submit'), walletResult=document.getElementById('wallet-result');
-if(walletAPI){walletButton.disabled=false;walletResult.textContent='Gotowy do testu. Nie pobierzemy prawdziwych pieniędzy.';}
-if(new URLSearchParams(location.search).get('wallet')==='test-return')walletResult.textContent='Powrót z testowej płatności. Sprawdź /portfel w grze po potwierdzeniu przez API.';
-walletForm.addEventListener('submit',async e=>{e.preventDefault();if(!walletAPI)return;const code=document.getElementById('wallet-code').value.trim();const pack=new FormData(walletForm).get('pack');if(!/^[A-Za-z0-9_-]{32}$/.test(code)){walletResult.textContent='Nieprawidłowy kod.';return;}walletButton.disabled=true;walletResult.textContent='Sprawdzam kod…';try{const r=await fetch(walletAPI+'/v1/checkout',{method:'POST',body:new URLSearchParams({code,pack}),cache:'no-store'});const d=await r.json();if(!r.ok)throw Error(d.message||'Błąd API');if(d.mode==='stripe-test'&&typeof d.url==='string'&&d.url.startsWith('https://checkout.stripe.com/')){location.assign(d.url);return;}walletResult.textContent=d.message||'Sprawdź saldo w grze.';walletForm.reset();}catch(e){walletResult.textContent=e.message||'Nie udało się połączyć.';}finally{walletButton.disabled=false;}});
 </script>
 </body>
 </html>
